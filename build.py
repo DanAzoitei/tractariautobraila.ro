@@ -477,9 +477,17 @@ def build_page(row):
         og_desc = "Intervenție de tractare auto documentată — Tractări Auto Brăila."
     if imgs:
         og_folder, og_filename = imgs[0]
-        og_image = f"https://tractariautobraila.ro{img_src(og_folder, og_filename)}"
+        # Imagine og dedicată 1200x630 cu watermark (assets/img/og/<cover>.jpg), dacă există
+        og_file = Path("assets/img/og") / f"{Path(og_filename).stem}.jpg"
+        if og_file.exists():
+            og_image = f"https://tractariautobraila.ro/{og_file.as_posix()}"
+            og_extra = '\n  <meta property="og:image:width" content="1200">\n  <meta property="og:image:height" content="630">'
+        else:
+            og_image = f"https://tractariautobraila.ro{img_src(og_folder, og_filename)}"
+            og_extra = ""
     else:
         og_image = "https://tractariautobraila.ro/assets/img/og-cover.png"
+        og_extra = ""
 
     # ── Schema BreadcrumbList ────────────────────────────────────────────────
     schema_breadcrumb = f"""{{
@@ -529,10 +537,12 @@ def build_page(row):
   <meta property="og:description" content="{og_desc}">
   <meta property="og:type" content="website">
   <meta property="og:url" content="{canonical}">
-  <meta property="og:image" content="{og_image}">
+  <meta property="og:image" content="{og_image}">{og_extra}
 
   <link rel="stylesheet" href="/assets/css/styles.css">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon/favicon-192.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon.png">
+  <link rel="apple-touch-icon" href="/favicon/apple-touch-icon.png">
   <script defer src="/assets/js/main.js"></script>
   <script type="application/ld+json">
   {schema_breadcrumb}
@@ -707,7 +717,9 @@ def build_index(rows):
   <meta property="og:image" content="https://tractariautobraila.ro/assets/img/og-cover.png">
 
   <link rel="stylesheet" href="/assets/css/styles.css">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon/favicon-192.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon.png">
+  <link rel="apple-touch-icon" href="/favicon/apple-touch-icon.png">
   <script defer src="/assets/js/main.js"></script>
   <script type="application/ld+json">
   {{
